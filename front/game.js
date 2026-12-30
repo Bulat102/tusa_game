@@ -375,12 +375,27 @@ function showScreen(url) {
   $('proj').hidden = !url;
   if (url) $('proj').src = url;
 }
+// Сжимаем под проектор (вдвое больше его размера, чтобы было чётко); GIF не трогаем — пропадёт анимация
+async function shrink(f) {
+  const img = new Image(), url = URL.createObjectURL(f);
+  try {
+    img.src = url; await img.decode();
+    const k = Math.min(1, SCR.w * 2 / img.width, SCR.h * 2 / img.height), c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(img.width * k)); c.height = Math.max(1, Math.round(img.height * k));
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    return await new Promise((ok, fail) => c.toBlob(b => b ? ok(b) : fail(), f.type, 0.85));
+  } finally { URL.revokeObjectURL(url); }
+}
+
 $('show').onclick = () => $('screenfile').click();
 $('screenfile').onchange = async e => {
   const f = e.target.files[0];
   e.target.value = '';
   if (!f) return;
-  if (f.size > 1024 * 1024 || !/^image\/(png|jpeg|gif)$/.test(f.type)) return log('Нужен JPG, PNG или GIF до 1 МБ');
-  const r = await fetch('/api/screen', { method: 'POST', headers: { 'x-token': token }, body: f }).catch(() => null);
+  const gif = f.type === 'image/gif';
+  if (f.size > (gif ? 3 : 10) * 1024 * 1024 || !/^image\/(png|jpeg|gif)$/.test(f.type)) return log('Нужен JPG/PNG до 10 МБ или GIF до 3 МБ');
+  let body = f;
+  if (!gif) try { body = await shrink(f); } catch { return log('Не удалось прочитать картинку'); }
+  const r = await fetch('/api/screen', { method: 'POST', headers: { 'x-token': token }, body }).catch(() => null);
   if (!r?.ok) log('Не удалось загрузить картинку');
 };

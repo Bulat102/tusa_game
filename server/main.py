@@ -214,13 +214,13 @@ async def ws_endpoint(ws: WebSocket):
 
 @app.post("/api/screen")
 async def screen(request: Request):
-    """Картинка на проектор: только от игрока, до 1 МБ."""
+    """Картинка на проектор: только от игрока, до 3 МБ (JPG и PNG клиент присылает уже сжатыми)."""
     if request.headers.get("x-token") not in [p["token"] for p in players.values()]:
         raise HTTPException(403)
     raw = b""
     async for chunk in request.stream():
         raw += chunk
-        if len(raw) > 1024 * 1024:
+        if len(raw) > 3 * 1024 * 1024:
             raise HTTPException(413)
     kinds = {b"\x89PNG": "png", b"\xff\xd8\xff": "jpg", b"GIF8": "gif"}
     ext = next((e for k, e in kinds.items() if raw.startswith(k)), None)
