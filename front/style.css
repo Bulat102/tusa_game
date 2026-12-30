@@ -1,0 +1,29 @@
+/* Неон: тёмный фон, розовый и бирюзовый */
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;background:#12062b;color:#fff;font:16px system-ui,sans-serif;color-scheme:dark}
+body{display:flex;flex-direction:column;height:100vh;height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#stage,#bar,button{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#stage{position:relative;flex:1;min-height:0;touch-action:none}
+#game{position:absolute;inset:0;overflow:hidden}
+button{min-width:60px;height:60px;border:2px solid #ff3ebf;border-radius:14px;background:#ff3ebf33;color:#fff;font-size:24px;touch-action:none;cursor:pointer}
+button:active{background:#ff3ebf99}
+#bar{display:flex;gap:4px;padding:6px}
+#bar span{flex:1}
+#drink{border-color:#27f5e8;background:#27f5e833;font-size:28px}
+#drink.ready{background:#27f5e899}
+@media (pointer:fine){.touch{display:none}}
+#log{position:absolute;top:4px;left:8px;right:8px;font-size:12px;opacity:.75;pointer-events:none;text-shadow:0 1px 2px #000;overflow-wrap:anywhere}
+#picker,#chatbox{position:absolute;bottom:8px;display:flex;gap:6px}
+#picker{right:8px}
+#chatbox{left:8px;right:8px}
+input{width:100%;min-height:52px;padding:0 14px;font-size:18px;border-radius:12px;border:2px solid #27f5e8;background:#1d0d42;color:#fff}
+#login{position:fixed;inset:0;z-index:2;overflow:auto;background:#12062b;display:flex;flex-direction:column;gap:14px;padding:calc(20px + env(safe-area-inset-top)) max(20px,calc(50% - 200px)) 30px}
+#login>*{flex-shrink:0}
+h1{text-align:center;text-shadow:0 0 14px #ff3ebf}
+#chars{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#chars button{height:110px;min-width:0}
+#chars button.on{border-color:#27f5e8;background:#27f5e855}
+#chars canvas{image-rendering:pixelated;width:48px;height:96px}
+label input{margin-top:6px;padding-top:12px;font-size:15px}
+#error{color:#ffd23e;min-height:20px}
