@@ -32,6 +32,10 @@
   <p id="error"></p>
   <button id="enter">Войти в клуб</button>
 </section>
+<script src="https://cdn.jsdelivr.net/npm/@vkontakte/vk-bridge@2/dist/browser.min.js"></script>
+<script>
+  vkBridge.send('VKWebAppInit');
+</script>
 <script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
 <script src="game.js"></script>
 </body>
