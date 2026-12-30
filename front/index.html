@@ -9,21 +9,25 @@
 </head>
 <body>
 <main id="stage">
-  <div id="game"></div>
+  <img id="proj" alt="" hidden><div id="game"></div>
   <div id="log"></div>
   <div id="picker" hidden><button data-k="0">🍸</button><button data-k="1">🍺</button><button data-k="2">🥤</button></div>
+  <div id="songs" hidden></div>
   <div id="chatbox" hidden><input id="msg" maxlength="100" placeholder="Сообщение" enterkeyhint="send"><button id="send">➤</button></div>
 </main>
 <nav id="bar">
+  <button id="chat">💬</button><button id="music">🔇</button><button id="dance">💃</button><button id="show">📽</button><button id="dj" hidden>🎛</button>
+  <i></i>
   <button class="touch" id="left">◀</button><button class="touch" id="right">▶</button>
   <span></span>
-  <button id="chat">💬</button><button id="music">🔇</button>
   <button class="touch" id="jump">⤒</button><button id="drink">🍸</button>
 </nav>
+<input id="screenfile" type="file" accept="image/png,image/jpeg,image/gif" hidden>
 <section id="login">
   <h1>Виртуальный клуб</h1>
   <input id="nick" maxlength="14" placeholder="Ваш ник" autocomplete="off">
   <div id="chars"></div>
+  <div class="colors"><label>Волосы <input id="hair" type="color" value="#3a1c71"></label><label>Одежда <input id="cloth" type="color" value="#ff3ebf"></label></div>
   <label>Или свой персонаж (PNG/JPG до 2 МБ)<input id="file" type="file" accept="image/png,image/jpeg"></label>
   <p id="error"></p>
   <button id="enter">Войти в клуб</button>

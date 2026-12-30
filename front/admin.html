@@ -1,0 +1,24 @@
+<!doctype html><meta charset="utf-8"><title>Админка клуба</title>
+<style>body{background:#12062b;color:#fff;font:16px system-ui;max-width:700px;margin:30px auto}td,th{padding:6px 12px;text-align:left}input,button{font:inherit;padding:6px}</style>
+<h1>Админка клуба</h1>
+<form id="f"><input id="pw" type="password" placeholder="Пароль"> <button>Войти</button></form>
+<p id="info"></p><table id="list"></table>
+<script>
+let pw='', timer;
+const api=(u,method='GET')=>fetch(u,{method,headers:{'x-password':pw}});
+async function refresh(){
+  const r=await api('/api/admin').catch(()=>null);
+  if(!r||!r.ok){info.textContent=r?'Неверный пароль':'Нет связи';return}
+  const s=await r.json(); f.hidden=true;
+  info.textContent=`Онлайн: ${s.players.filter(p=>p.online).length} из ${s.players.length} · аптайм ${s.uptime} с · сообщений ${s.messages} · входов ${s.joins} · киков ${s.kicks} · пик памяти ${s.memory??'—'} МБ · uploads ${s.uploads_kb} КБ · трек ${s.track===null?'—':s.track+1}`;
+  list.innerHTML='<tr><th>Ник<th>Статус<th>В клубе, с<th>Напитки<th></tr>';
+  for(const p of s.players){
+    const tr=list.insertRow();
+    for(const v of [p.nick,p.online?'онлайн':'ждём',p.seconds,p.drinks])tr.insertCell().textContent=v;
+    const b=document.createElement('button'); b.textContent='Кикнуть';
+    b.onclick=async()=>{await api('/api/admin/kick/'+p.id,'POST');refresh()};
+    tr.insertCell().append(b);
+  }
+}
+f.onsubmit=e=>{e.preventDefault();pw=document.getElementById('pw').value;clearInterval(timer);refresh();timer=setInterval(refresh,3000)};
+</script>

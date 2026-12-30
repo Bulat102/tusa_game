@@ -1,0 +1,44 @@
+{
+  "songs": [
+    {
+      "file": "01.ogg",
+      "title": "Трек 1"
+    },
+    {
+      "file": "02.ogg",
+      "title": "Трек 2"
+    },
+    {
+      "file": "03.ogg",
+      "title": "Трек 3"
+    },
+    {
+      "file": "04.ogg",
+      "title": "Трек 4"
+    },
+    {
+      "file": "05.ogg",
+      "title": "Трек 5"
+    },
+    {
+      "file": "06.ogg",
+      "title": "Трек 6"
+    },
+    {
+      "file": "07.ogg",
+      "title": "Трек 7"
+    },
+    {
+      "file": "08.ogg",
+      "title": "Трек 8"
+    },
+    {
+      "file": "09.ogg",
+      "title": "Трек 9"
+    },
+    {
+      "file": "10.ogg",
+      "title": "Трек 10"
+    }
+  ]
+}
