@@ -34,3 +34,9 @@ label input{margin-top:6px;padding-top:12px;font-size:15px}
 #songs button{height:auto;min-height:44px;flex-shrink:0;font-size:16px;background:#1d0d42;touch-action:pan-y}
 .colors{display:flex;gap:20px}
 .colors input{width:60px;min-height:44px;padding:4px;vertical-align:middle}
+/* Лендинг с отсчётом */
+#landing{position:fixed;inset:0;z-index:3;overflow:auto;background:#12062b;display:flex;flex-direction:column;align-items:center;gap:14px;padding:calc(20px + env(safe-area-inset-top)) 20px 30px;text-align:center}
+#landing>*{flex-shrink:0}
+#anim{width:min(100%,420px);min-height:200px;display:flex;align-items:center;justify-content:center;border:2px dashed #ff3ebf55;border-radius:14px}
+#anim img{max-width:100%;max-height:45vh}
+#count{font-size:clamp(28px,9vw,48px);font-variant-numeric:tabular-nums;color:#27f5e8;text-shadow:0 0 14px #27f5e8}

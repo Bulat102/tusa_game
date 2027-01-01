@@ -23,6 +23,13 @@
   <button class="touch" id="jump">⤒</button><button id="drink">🍸</button>
 </nav>
 <input id="screenfile" type="file" accept="image/png,image/jpeg,image/gif" hidden>
+<section id="landing">
+  <h1>Виртуальный клуб</h1>
+  <div id="anim"><span>Здесь будет ваша анимация<br>front/landing.gif</span><img src="landing.gif" alt="" onload="this.previousElementSibling.hidden=true" onerror="this.hidden=true"></div>
+  <p>Общий сбор</p>
+  <p id="when"></p>
+  <div id="count"></div>
+</section>
 <section id="login">
   <h1>Виртуальный клуб</h1>
   <input id="nick" maxlength="14" placeholder="Ваш ник" autocomplete="off">
@@ -38,5 +45,6 @@
 </script>
 <script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
 <script src="game.js"></script>
+<script src="landing.js"></script>
 </body>
 </html>
