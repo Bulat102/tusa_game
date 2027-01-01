@@ -58,6 +58,7 @@ try { $('nick').value = localStorage.getItem('nick') || ''; } catch {}
 
 $('nick').onkeydown = e => { if (e.key === 'Enter') $('enter').click(); };
 
+let perms = { music: true, screen: true };
 let kicked = false, token = null, dancing = false;
 try { token = sessionStorage.getItem('token'); } catch {}
 
@@ -94,6 +95,7 @@ function onMessage(m) {
   }
   if (m.t === 'welcome') {
     myId = m.id; token = m.token;
+    applyPerms(m.perms);
     try { sessionStorage.setItem('token', token); } catch {}
     if (game) return void (scene && resync(m)); $('login').hidden = true; $('nick').blur();
     try { localStorage.setItem('nick', $('nick').value.trim()); } catch {}
@@ -102,6 +104,7 @@ function onMessage(m) {
     return;
   }
   if (!scene) return void queue.push(m);
+  if (m.t === 'perms') return applyPerms(m.perms);
   if (m.t === 'screen') return showScreen(m.url);
   if (m.t === 'track') return setTrack(m);
   const p = m.id === myId ? me : others.get(m.id);
@@ -247,8 +250,8 @@ function update(time, delta) {
   }
 
   const atDj = me.box.x >= 80 && me.box.x <= 440;
-  $('dj').hidden = !atDj;
-  if (!atDj) $('songs').hidden = true;
+  $('dj').hidden = !atDj || !perms.music;
+  if (!atDj || !perms.music) $('songs').hidden = true;
   const v = cam.worldView, st = $('proj').style;
   Object.assign(st, { left: (SCR.x - v.x) * zoom + 'px', top: (SCR.y - v.y) * zoom + 'px', width: SCR.w * zoom + 'px', height: SCR.h * zoom + 'px' });
   const inBar = me.box.x >= BAR[0] && me.box.x <= BAR[1] && me.drink === null;
@@ -370,6 +373,12 @@ function toggleSound() {
 }
 $('music').onclick = toggleSound;
 $('dj').onclick = () => $('songs').hidden = !$('songs').hidden;
+
+function applyPerms(p) { // права, выданные администратором
+  perms = p;
+  $('show').hidden = !p.screen;
+  if (!p.music) $('songs').hidden = true;
+}
 
 function showScreen(url) {
   $('proj').hidden = !url;

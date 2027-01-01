@@ -11,10 +11,15 @@ async function refresh(){
   if(!r||!r.ok){info.textContent=r?'Неверный пароль':'Нет связи';return}
   const s=await r.json(); f.hidden=true;
   info.textContent=`Онлайн: ${s.players.filter(p=>p.online).length} из ${s.players.length} · аптайм ${s.uptime} с · сообщений ${s.messages} · входов ${s.joins} · киков ${s.kicks} · пик памяти ${s.memory??'—'} МБ · uploads ${s.uploads_kb} КБ · трек ${s.track===null?'—':s.track+1}`;
-  list.innerHTML='<tr><th>Ник<th>Статус<th>В клубе, с<th>Напитки<th></tr>';
+  list.innerHTML='<tr><th>Ник<th>Статус<th>В клубе, с<th>Напитки<th>Музыка<th>Картинки<th></tr>';
   for(const p of s.players){
     const tr=list.insertRow();
     for(const v of [p.nick,p.online?'онлайн':'ждём',p.seconds,p.drinks])tr.insertCell().textContent=v;
+    for(const key of ['music','screen']){
+      const c=document.createElement('input'); c.type='checkbox'; c.checked=p[key];
+      c.onchange=async()=>{await api(`/api/admin/perm/${p.id}/${key}/${+c.checked}`,'POST');refresh()};
+      tr.insertCell().append(c);
+    }
     const b=document.createElement('button'); b.textContent='Кикнуть';
     b.onclick=async()=>{await api('/api/admin/kick/'+p.id,'POST');refresh()};
     tr.insertCell().append(b);

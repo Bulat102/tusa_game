@@ -105,7 +105,7 @@ def handle(pid, m):
         history.append(item)
         broadcast(item)
     elif t == "track" and type(m.get("i")) is int and 0 <= m["i"] < 10:
-        if 80 <= d["x"] <= 440:
+        if p["perms"]["music"] and 80 <= d["x"] <= 440:
             room.update(track=m["i"], since=time.time())
             broadcast(track_msg())
     elif t == "drink":
@@ -177,14 +177,15 @@ async def ws_endpoint(ws: WebSocket):
                     "img": save_png(m.get("png"), pid), "x": 1000, "y": 700,
                     "f": False, "a": False, "d": False, "drink": None, "count": 0}
             p = players[pid] = {"data": data, "token": uuid.uuid4().hex, "chat_at": 0,
-                                "take_at": -10, "since": time.time()}
+                                "take_at": -10, "since": time.time(),
+                                "perms": {"music": True, "screen": True}}
             stats["joins"] += 1
             p["q"] = asyncio.Queue()
             broadcast({"t": "join", "p": data}, skip=pid)
         p["q"], p["ws"], p["drop"] = asyncio.Queue(), ws, None
         task = asyncio.create_task(writer(ws, p["q"]))
         send(p, {"t": "welcome", "id": pid, "token": p["token"], "history": list(history),
-                 "screen": room["screen"], "players": [o["data"] for o in players.values()]})
+                 "screen": room["screen"], "perms": p["perms"], "players": [o["data"] for o in players.values()]})
         if room["track"] is not None:
             send(p, track_msg())
         while pid in players and players[pid]["ws"] is ws:
@@ -215,7 +216,8 @@ async def ws_endpoint(ws: WebSocket):
 @app.post("/api/screen")
 async def screen(request: Request):
     """Картинка на проектор: только от игрока, до 3 МБ (JPG и PNG клиент присылает уже сжатыми)."""
-    if request.headers.get("x-token") not in [p["token"] for p in players.values()]:
+    token = request.headers.get("x-token")
+    if not any(p["token"] == token and p["perms"]["screen"] for p in players.values()):
         raise HTTPException(403)
     raw = b""
     async for chunk in request.stream():
@@ -257,8 +259,18 @@ async def admin_state(request: Request):
             "uploads_kb": sum(f.stat().st_size for f in UPLOADS.iterdir()) // 1024,
             "track": room["track"],
             "players": [{"id": i, "nick": p["data"]["nick"], "online": p["ws"] is not None,
-                         "seconds": int(time.time() - p["since"]), "drinks": p["data"]["count"]}
+                         "seconds": int(time.time() - p["since"]), "drinks": p["data"]["count"], **p["perms"]}
                         for i, p in players.items()]}
+
+
+@app.post("/api/admin/perm/{pid}/{key}/{value}")
+async def set_perm(pid: str, key: str, value: int, request: Request):
+    check(request)
+    if pid in players and key in ("music", "screen"):
+        p = players[pid]
+        p["perms"][key] = bool(value)
+        send(p, {"t": "perms", "perms": p["perms"]})
+    return {"ok": True}
 
 
 @app.post("/api/admin/kick/{pid}")
