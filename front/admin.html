@@ -2,20 +2,25 @@
 <style>body{background:#12062b;color:#fff;font:16px system-ui;max-width:700px;margin:30px auto}td,th{padding:6px 12px;text-align:left}input,button{font:inherit;padding:6px}</style>
 <h1>Админка клуба</h1>
 <form id="f"><input id="pw" type="password" placeholder="Пароль"> <button>Войти</button></form>
-<p id="info"></p><table id="list"></table>
+<p id="info"></p>
+<p id="all" hidden>Для всех:
+  <label><input type="checkbox" data-k="chat"> Чат</label>
+  <label><input type="checkbox" data-k="music"> Музыка</label>
+  <label><input type="checkbox" data-k="screen"> Проектор</label></p><table id="list"></table>
 <script>
 let pw='', timer;
 const api=(u,method='GET')=>fetch(u,{method,headers:{'x-password':pw}});
 async function refresh(){
   const r=await api('/api/admin').catch(()=>null);
   if(!r||!r.ok){info.textContent=r?'Неверный пароль':'Нет связи';return}
-  const s=await r.json(); f.hidden=true;
+  const s=await r.json(); f.hidden=true; all.hidden=false;
+  for(const c of all.querySelectorAll('input'))c.checked=s.defaults[c.dataset.k];
   info.textContent=`Онлайн: ${s.players.filter(p=>p.online).length} из ${s.players.length} · аптайм ${s.uptime} с · сообщений ${s.messages} · входов ${s.joins} · киков ${s.kicks} · пик памяти ${s.memory??'—'} МБ · uploads ${s.uploads_kb} КБ · трек ${s.track===null?'—':s.track+1}`;
-  list.innerHTML='<tr><th>Ник<th>Статус<th>В клубе, с<th>Напитки<th>Музыка<th>Картинки<th></tr>';
+  list.innerHTML='<tr><th>Ник<th>Статус<th>В клубе, с<th>Напитки<th>Чат<th>Музыка<th>Проектор<th>Гравитация<th></tr>';
   for(const p of s.players){
     const tr=list.insertRow();
     for(const v of [p.nick,p.online?'онлайн':'ждём',p.seconds,p.drinks])tr.insertCell().textContent=v;
-    for(const key of ['music','screen']){
+    for(const key of ['chat','music','screen','gravity']){
       const c=document.createElement('input'); c.type='checkbox'; c.checked=p[key];
       c.onchange=async()=>{await api(`/api/admin/perm/${p.id}/${key}/${+c.checked}`,'POST');refresh()};
       tr.insertCell().append(c);
@@ -25,5 +30,6 @@ async function refresh(){
     tr.insertCell().append(b);
   }
 }
+all.onchange=async e=>{await api(`/api/admin/all/${e.target.dataset.k}/${+e.target.checked}`,'POST');refresh()};
 f.onsubmit=e=>{e.preventDefault();pw=document.getElementById('pw').value;clearInterval(timer);refresh();timer=setInterval(refresh,3000)};
 </script>

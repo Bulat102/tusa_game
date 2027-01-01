@@ -58,7 +58,7 @@ try { $('nick').value = localStorage.getItem('nick') || ''; } catch {}
 
 $('nick').onkeydown = e => { if (e.key === 'Enter') $('enter').click(); };
 
-let perms = { music: true, screen: true };
+let perms = { chat: false, music: false, screen: false, gravity: true };
 let kicked = false, token = null, dancing = false;
 try { token = sessionStorage.getItem('token'); } catch {}
 
@@ -213,10 +213,11 @@ function update(time, delta) {
   me.box.x = Phaser.Math.Clamp(me.box.x + dir * 320 * dt, 30, W - 30);
   if (dir || jumpWanted) dancing = false;
   me.d = dancing;
-  if (jumpWanted && me.ground) { me.vy = -620; me.ground = false; }
+  if (jumpWanted && (me.ground || !perms.gravity)) { me.vy = -620; me.ground = false; }
   jumpWanted = false;
   const prev = me.box.y;
   me.vy += 1600 * dt;
+  if (!perms.gravity) me.vy = Math.min(me.vy, 0); // без гравитации только вверх и зависаем
   let y = prev + me.vy * dt;
   me.ground = false;
   if (me.vy >= 0) {
@@ -224,6 +225,7 @@ function update(time, delta) {
       if (me.box.x > a && me.box.x < b && prev <= top && y >= top) { y = top; me.vy = 0; me.ground = true; }
     if (y >= FLOOR) { y = FLOOR; me.vy = 0; me.ground = true; }
   }
+  if (y < 110) { y = 110; me.vy = 0; } // потолок
   me.box.y = y;
   if (dir) me.f = dir < 0;
   me.a = !!dir;
@@ -320,7 +322,7 @@ $('game').onpointerup = $('game').onpointercancel = () => { sx = null; swipe = 0
 document.addEventListener('contextmenu', e => { if (e.target.tagName !== 'INPUT') e.preventDefault(); });
 
 /* ---------- Чат ---------- */
-function openChat() { release(); $('chatbox').hidden = false; $('msg').focus(); }
+function openChat() { if (!perms.chat) return; release(); $('chatbox').hidden = false; $('msg').focus(); }
 function closeChat() { $('msg').blur(); $('chatbox').hidden = true; scrollTo(0, 0); }
 let lastSent = 0;
 function sendChat() {
@@ -377,6 +379,8 @@ $('dj').onclick = () => $('songs').hidden = !$('songs').hidden;
 function applyPerms(p) { // права, выданные администратором
   perms = p;
   $('show').hidden = !p.screen;
+  $('chat').hidden = !p.chat;
+  if (!p.chat) closeChat();
   if (!p.music) $('songs').hidden = true;
 }
 
