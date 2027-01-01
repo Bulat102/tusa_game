@@ -17,6 +17,7 @@ TIMEOUT = 10           # тишина, после которой сокет сч
 GRACE = 180            # 3 минуты ждём возвращения игрока
 PASSWORD = "12345"
 started = time.time()
+defaults = {"chat": False, "music": False, "screen": False}  # права для всех новых игроков
 stats = {"messages": 0, "joins": 0, "kicks": 0}
 room = {"track": None, "since": 0, "screen": None}
 BAR = (1350, 1650)     # зона бара (как в game.js)
@@ -98,7 +99,7 @@ def handle(pid, m):
         broadcast({"t": "state", "id": pid, **{k: d[k] for k in "xyfad"}}, skip=pid)
     elif t == "chat" and isinstance(m.get("text"), str):
         text = m["text"].strip()[:100]
-        if not text or now - p["chat_at"] < 2:
+        if not p["perms"]["chat"] or not text or now - p["chat_at"] < 2:
             return
         p["chat_at"] = now
         item = {"t": "chat", "id": pid, "nick": d["nick"], "text": text}
@@ -178,7 +179,7 @@ async def ws_endpoint(ws: WebSocket):
                     "f": False, "a": False, "d": False, "drink": None, "count": 0}
             p = players[pid] = {"data": data, "token": uuid.uuid4().hex, "chat_at": 0,
                                 "take_at": -10, "since": time.time(),
-                                "perms": {"music": True, "screen": True}}
+                                "perms": {**defaults, "gravity": True}}
             stats["joins"] += 1
             p["q"] = asyncio.Queue()
             broadcast({"t": "join", "p": data}, skip=pid)
@@ -257,7 +258,7 @@ async def admin_state(request: Request):
         memory = None
     return {"uptime": int(time.time() - started), **stats, "memory": memory,
             "uploads_kb": sum(f.stat().st_size for f in UPLOADS.iterdir()) // 1024,
-            "track": room["track"],
+            "track": room["track"], "defaults": defaults,
             "players": [{"id": i, "nick": p["data"]["nick"], "online": p["ws"] is not None,
                          "seconds": int(time.time() - p["since"]), "drinks": p["data"]["count"], **p["perms"]}
                         for i, p in players.items()]}
@@ -266,10 +267,24 @@ async def admin_state(request: Request):
 @app.post("/api/admin/perm/{pid}/{key}/{value}")
 async def set_perm(pid: str, key: str, value: int, request: Request):
     check(request)
-    if pid in players and key in ("music", "screen"):
-        p = players[pid]
-        p["perms"][key] = bool(value)
-        send(p, {"t": "perms", "perms": p["perms"]})
+    if pid in players and key in (*defaults, "gravity"):
+        apply(players[pid], key, value)
+    return {"ok": True}
+
+
+def apply(p, key, value):
+    p["perms"][key] = bool(value)
+    send(p, {"t": "perms", "perms": p["perms"]})
+
+
+@app.post("/api/admin/all/{key}/{value}")
+async def set_all(key: str, value: int, request: Request):
+    """Общий переключатель: действует на всех сейчас и на новых игроков."""
+    check(request)
+    if key in defaults:
+        defaults[key] = bool(value)
+        for p in players.values():
+            apply(p, key, value)
     return {"ok": True}
 
 
