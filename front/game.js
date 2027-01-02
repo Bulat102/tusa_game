@@ -187,7 +187,8 @@ function addPlayer(d) {
   p.name = scene.add.text(0, 4, '', { fontSize: '16px', stroke: '#000', strokeThickness: 3 }).setOrigin(0.5, 0);
   p.bubble = scene.add.text(0, -106, '', { fontSize: '16px', color: '#12062b', backgroundColor: '#fff',
     padding: { x: 8, y: 5 }, align: 'center', wordWrap: { width: 220, useAdvancedWrap: true } }).setOrigin(0.5, 1).setVisible(false);
-  p.box = scene.add.container(d.x, d.y, [p.img, p.glass, p.name, p.bubble]);
+  p.frame = scene.add.rectangle(0, -106, 10, 10).setStrokeStyle(2, 0x000000).setOrigin(0.5, 1).setVisible(false);
+  p.box = scene.add.container(d.x, d.y, [p.img, p.glass, p.name, p.bubble, p.frame]);
   others.set(d.id, p);
   label(p);
 }
@@ -196,8 +197,9 @@ const label = p => p.name.setText(p.count ? `${p.nick} 🍸${p.count}` : p.nick)
 
 function say(p, text) {
   p.bubble.setText(text).setVisible(true);
+  p.frame.setSize(p.bubble.width, p.bubble.height).setVisible(true);
   p.timer?.remove();
-  p.timer = scene.time.delayedCall(6000, () => p.bubble.active && p.bubble.setVisible(false));
+  p.timer = scene.time.delayedCall(6000, () => { if (p.bubble.active) { p.bubble.setVisible(false); p.frame.setVisible(false); } });
 }
 
 /* ---------- Игровой цикл ---------- */
@@ -248,7 +250,8 @@ function update(time, delta) {
     const s = Math.max(1, 0.9 / zoom);
     p.name.setScale(s); p.bubble.setScale(s);
     const half = p.bubble.displayWidth / 2, v = cam.worldView;
-    p.bubble.x = half * 2 < v.width ? Phaser.Math.Clamp(p.box.x, v.x + half, v.right - half) - p.box.x : 0;
+    p.bubble.x = p === me && half * 2 < v.width ? Phaser.Math.Clamp(p.box.x, v.x + half, v.right - half) - p.box.x : 0;
+    p.frame.setScale(s).x = p.bubble.x;
   }
 
   const atDj = me.box.x >= 80 && me.box.x <= 440;

@@ -1,5 +1,5 @@
 <!doctype html><meta charset="utf-8"><title>Админка клуба</title>
-<style>body{background:#12062b;color:#fff;font:16px system-ui;max-width:700px;margin:30px auto}td,th{padding:6px 12px;text-align:left}input,button{font:inherit;padding:6px}</style>
+<style>body{background:#12062b;color:#fff;font:16px system-ui;max-width:700px;margin:30px auto}td,th{padding:6px 12px;text-align:left}input,button{font:inherit;padding:6px}textarea{width:100%;font:inherit;background:#1d0d42;color:#fff;overflow-y:scroll;resize:vertical}</style>
 <h1>Админка клуба</h1>
 <form id="f"><input id="pw" type="password" placeholder="Пароль"> <button>Войти</button></form>
 <p id="info"></p>
@@ -7,6 +7,8 @@
   <label><input type="checkbox" data-k="chat"> Чат</label>
   <label><input type="checkbox" data-k="music"> Музыка</label>
   <label><input type="checkbox" data-k="screen"> Проектор</label></p><table id="list"></table>
+<h2>Чат (последние 100 сообщений)</h2>
+<textarea id="chatlog" rows="20" readonly></textarea>
 <script>
 let pw='', timer;
 const api=(u,method='GET')=>fetch(u,{method,headers:{'x-password':pw}});
@@ -16,6 +18,11 @@ async function refresh(){
   const s=await r.json(); f.hidden=true; all.hidden=false;
   for(const c of all.querySelectorAll('input'))c.checked=s.defaults[c.dataset.k];
   info.textContent=`Онлайн: ${s.players.filter(p=>p.online).length} из ${s.players.length} · аптайм ${s.uptime} с · сообщений ${s.messages} · входов ${s.joins} · киков ${s.kicks} · пик памяти ${s.memory??'—'} МБ · uploads ${s.uploads_kb} КБ · трек ${s.track===null?'—':s.track+1}`;
+  const text=s.chat.map(m=>`${new Date(m.at*1000).toLocaleTimeString('ru-RU')} ${m.nick}: ${m.text}`).join('\n');
+  if(chatlog.value!==text){
+    const atEnd=chatlog.scrollTop+chatlog.clientHeight>=chatlog.scrollHeight-5, pos=chatlog.scrollTop;
+    chatlog.value=text; chatlog.scrollTop=atEnd?chatlog.scrollHeight:pos;
+  }
   list.innerHTML='<tr><th>Ник<th>Статус<th>В клубе, с<th>Напитки<th>Чат<th>Музыка<th>Проектор<th>Гравитация<th></tr>';
   for(const p of s.players){
     const tr=list.insertRow();
