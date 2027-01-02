@@ -25,6 +25,7 @@ BAR = (1350, 1650)     # зона бара (как в game.js)
 app = FastAPI()
 players = {}           # id -> {"data": публичные данные, "q": очередь отправки, ...}
 history = deque(maxlen=20)
+chat_log = deque(maxlen=100)  # журнал для админки
 
 
 def send(p, msg):
@@ -104,6 +105,7 @@ def handle(pid, m):
         p["chat_at"] = now
         item = {"t": "chat", "id": pid, "nick": d["nick"], "text": text}
         history.append(item)
+        chat_log.append({"at": time.time(), "nick": d["nick"], "text": text})
         broadcast(item)
     elif t == "track" and type(m.get("i")) is int and 0 <= m["i"] < 10:
         if p["perms"]["music"] and 80 <= d["x"] <= 440:
@@ -258,7 +260,7 @@ async def admin_state(request: Request):
         memory = None
     return {"uptime": int(time.time() - started), **stats, "memory": memory,
             "uploads_kb": sum(f.stat().st_size for f in UPLOADS.iterdir()) // 1024,
-            "track": room["track"], "defaults": defaults,
+            "track": room["track"], "defaults": defaults, "chat": list(chat_log),
             "players": [{"id": i, "nick": p["data"]["nick"], "online": p["ws"] is not None,
                          "seconds": int(time.time() - p["since"]), "drinks": p["data"]["count"], **p["perms"]}
                         for i, p in players.items()]}
